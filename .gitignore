@@ -1,0 +1,18 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Node (solo si en algún momento se usa alguna herramienta local)
+node_modules/
+npm-debug.log*
+
+# Respaldos exportados desde ⚙️ Datos: son datos reales de clientes,
+# no tienen por qué acabar en el repositorio.
+decero_respaldo_*.json
+decero_estadisticas_*.pdf
