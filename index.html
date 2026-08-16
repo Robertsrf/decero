@@ -103,6 +103,7 @@
       </div>
       <div class="tabs-grupo">
         <span class="tabs-grupo-titulo">Administración</span>
+        <button class="neu-btn tab-btn solo-admin" data-tab="usuarios">👤 Usuarios</button>
         <button class="neu-btn tab-btn solo-admin" data-tab="log">📜 Log</button>
         <button class="neu-btn tab-btn" data-tab="datos">⚙️ Datos</button>
       </div>
@@ -344,6 +345,23 @@
     <div class="stats-grid" id="metasHistResumen"></div>
     <div class="charts-grid" id="metasHistGraficos"></div>
     <div id="metasHistLista"></div>
+  </section>
+
+  <!-- ===== 👤 USUARIOS ===== -->
+  <section class="section" id="section-usuarios">
+    <div class="board-toolbar">
+      <div class="search-wrap">
+        <input type="text" id="buscadorUsuarios" placeholder="🔎 Buscar por nombre o correo...">
+      </div>
+      <button class="neu-btn primary" id="btnNuevoUsuario">➕ Nuevo usuario</button>
+    </div>
+    <p class="abono-contexto">
+      Cada persona entra con un <b>código de 4 dígitos</b>, sin escribir usuario. El correo es
+      interno: no recibe nada, solo identifica la cuenta. Los códigos no se pueden consultar
+      después —solo cambiar—, así que anótalos al crearlos.
+    </p>
+    <div class="stats-grid" id="usuariosResumen"></div>
+    <div class="usuarios-lista" id="usuariosLista"></div>
   </section>
 
   <!-- ===== 📜 LOG DE CAMBIOS ===== -->
@@ -1039,6 +1057,85 @@
       <div class="modal-footer">
         <button type="button" class="neu-btn" id="btnCancelarModalPerdida">Cancelar</button>
         <button type="submit" class="neu-btn primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 👤 Nuevo / editar usuario -->
+<div class="modal-overlay" id="modalUsuarioOverlay">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <h2 id="modalUsuarioTitulo">Nuevo usuario</h2>
+      <button class="neu-btn icon" id="btnCerrarModalUsuario">✕</button>
+    </div>
+
+    <form id="formUsuario" novalidate>
+      <input type="hidden" id="usuarioId">
+
+      <div class="form-row">
+        <div>
+          <label for="usuarioNombre">Nombre *</label>
+          <input type="text" id="usuarioNombre" placeholder="Ej: María Pérez" required>
+        </div>
+        <div id="usuarioEmailWrap">
+          <label for="usuarioEmail">Correo interno *</label>
+          <input type="text" id="usuarioEmail" placeholder="maria@decero.app" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="form-row" id="usuarioCodigoWrap">
+        <div>
+          <label for="usuarioCodigo">Código de acceso (4 dígitos) *</label>
+          <input type="text" id="usuarioCodigo" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+                 placeholder="Ej: 4821" autocomplete="off" class="input-codigo-mini">
+        </div>
+        <div class="campo-nota-lateral">
+          Es lo único que escribirá para entrar. Anótalo: después solo se puede cambiar, no consultar.
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label for="usuarioRol">Permisos *</label>
+          <select id="usuarioRol"></select>
+        </div>
+        <div id="usuarioActivoWrap">
+          <label for="usuarioActivo">Estado</label>
+          <select id="usuarioActivo">
+            <option value="si">🟢 Activo</option>
+            <option value="no">⏸️ Desactivado (no puede entrar)</option>
+          </select>
+        </div>
+      </div>
+      <div class="campo-nota" id="usuarioRolDesc"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="neu-btn" id="btnCancelarModalUsuario">Cancelar</button>
+        <button type="submit" class="neu-btn primary">Guardar usuario</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 🔑 Cambiar código de acceso -->
+<div class="modal-overlay" id="modalCodigoOverlay">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <h2>🔑 Cambiar código</h2>
+      <button class="neu-btn icon" id="btnCerrarModalCodigo">✕</button>
+    </div>
+    <form id="formCodigo" novalidate>
+      <input type="hidden" id="codigoUsuarioId">
+      <p class="abono-contexto" id="codigoContexto"></p>
+      <div>
+        <label for="codigoNuevo">Nuevo código (4 dígitos) *</label>
+        <input type="text" id="codigoNuevo" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+               class="input-codigo" autocomplete="off" required>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="neu-btn" id="btnCancelarModalCodigo">Cancelar</button>
+        <button type="submit" class="neu-btn primary">Cambiar código</button>
       </div>
     </form>
   </div>

@@ -415,6 +415,7 @@ const CARGADORES = {
   tableros_config: cargarTablerosConfig,
   metas_config: cargarMetas,
   metas_historial: cargarMetasHistorial,
+  usuarios: cargarUsuarios,
 };
 
 export async function cargarTodo() {
@@ -429,6 +430,7 @@ export async function cargarTodo() {
     cargarTablerosConfig(),
     cargarMetas(),
     cargarMetasHistorial(),
+    cargarUsuarios(),
   ]);
 }
 
@@ -654,6 +656,81 @@ export async function eliminarMensualidad(id) {
   if (error) throw error;
   registrarLog("Redes", "Eliminó una mensualidad");
   await cargarMensualidades();
+}
+
+// ============================================================
+// 👤 USUARIOS
+//
+// Las altas, bajas y cambios de código NO se hacen desde aquí directamente:
+// tocan las cuentas de autenticación, y eso exige la clave secreta del
+// proyecto, que no puede estar en el navegador. Se llaman funciones de la base
+// de datos que comprueban que quien las invoca es administrador.
+// ============================================================
+export async function cargarUsuarios() {
+  const { data, error } = await supabase
+    .from("usuarios")
+    .select("*")
+    .order("creado_at", { ascending: true });
+  if (error) {
+    state.usuarios = [];
+    return state.usuarios;
+  }
+  state.usuarios = (data || []).map((u) => ({
+    id: u.id,
+    email: u.email,
+    nombre: u.nombre,
+    rol: u.rol,
+    activo: !!u.activo,
+    creado: u.creado_at,
+  }));
+  return state.usuarios;
+}
+
+// Las funciones devuelven el mensaje de error tal cual lo escribe la base de
+// datos ("Debe quedar al menos un Super Admin activo", etc.), que ya está
+// redactado para que lo lea una persona.
+function lanzarRpc(error) {
+  if (!error) return;
+  throw new Error(error.message || "No se pudo completar la operación.");
+}
+
+export async function crearUsuario({ email, codigo, nombre, rol }) {
+  const { error } = await supabase.rpc("decero_crear_usuario", {
+    p_email: email,
+    p_codigo: codigo,
+    p_nombre: nombre,
+    p_rol: rol,
+  });
+  lanzarRpc(error);
+  registrarLog("Usuarios", `Dio de alta a "${nombre}" (${rol})`);
+  await cargarUsuarios();
+}
+
+export async function actualizarUsuario(id, { nombre, rol, activo }) {
+  const { error } = await supabase.rpc("decero_actualizar_usuario", {
+    p_id: id,
+    p_nombre: nombre,
+    p_rol: rol,
+    p_activo: activo,
+  });
+  lanzarRpc(error);
+  registrarLog("Usuarios", `Editó a "${nombre}" (${rol}${activo ? "" : ", desactivado"})`);
+  await cargarUsuarios();
+}
+
+export async function cambiarCodigoUsuario(id, codigo) {
+  const { error } = await supabase.rpc("decero_cambiar_codigo", { p_id: id, p_codigo: codigo });
+  lanzarRpc(error);
+  const u = state.usuarios.find((x) => x.id === id);
+  registrarLog("Usuarios", `Cambió el código de acceso de "${u ? u.nombre : id}"`);
+}
+
+export async function eliminarUsuario(id) {
+  const u = state.usuarios.find((x) => x.id === id);
+  const { error } = await supabase.rpc("decero_eliminar_usuario", { p_id: id });
+  lanzarRpc(error);
+  registrarLog("Usuarios", `Eliminó la cuenta de "${u ? u.nombre : id}"`);
+  await cargarUsuarios();
 }
 
 // ============================================================

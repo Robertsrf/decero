@@ -82,14 +82,26 @@ marcando **Auto Confirm User**:
 porque hay que crear las cuentas con ellos; en cuanto el sistema esté andando,
 cámbialos (ver *¿Cómo cambio un código?* más abajo).
 
-**Qué puede hacer cada uno**
+**Roles y qué puede hacer cada uno**
 
-| | Super Admin | Leandro |
-|---|---|---|
-| Trabajo diario (pedidos, redes, clientes, pérdidas) | ✅ | ✅ |
-| Fijar metas y ver el 📜 log | ✅ | ✅ |
-| Configurar columnas y tarifario | ✅ | ✅ |
-| Importar respaldo y **borrar todo** | ✅ | ❌ |
+Los usuarios se administran desde la propia aplicación, en **👤 Usuarios**
+(pestaña visible solo para administradores). No hay que tocar código ni entrar
+a Supabase para dar de alta o de baja a alguien.
+
+| | Super Admin | Administrador | Editor | Solo lectura |
+|---|:---:|:---:|:---:|:---:|
+| Trabajo diario (pedidos, redes, clientes, pérdidas) | ✅ | ✅ | ✅ | ❌ |
+| Fijar metas y ver el 📜 log | ✅ | ✅ | ❌ | ❌ |
+| Configurar columnas y tarifario | ✅ | ✅ | ❌ | ❌ |
+| **Gestionar usuarios** (alta, edición, códigos, baja) | ✅ | ✅ | ❌ | ❌ |
+| Importar respaldo y **borrar todo** | ✅ | ❌ | ❌ | ❌ |
+| Crear o modificar otro **Super Admin** | ✅ | ❌ | ❌ | ❌ |
+
+Reparto actual: **Super Admin** es superadmin y **Leandro** es administrador.
+
+> Siempre debe quedar al menos un Super Admin activo: la base de datos impide
+> borrarlo o degradarlo si es el último. Nadie puede eliminar su propia cuenta
+> ni quitarse a sí mismo el acceso de administrador.
 
 ### 4. Pegar las credenciales en la app
 
@@ -185,6 +197,26 @@ cambiar la meta de hoy no reescribe el pasado.
 - **🎉 Aviso de última etapa**: cuando una tarjeta llega a la última columna, a
   todos los que tengan la app abierta les salta una ventanita con el cliente, el
   área y quién la movió. Solo se cierra con la ✕ o con «Entendido».
+
+### 👤 Usuarios
+
+Los administradores dan de alta, editan, cambian el código o eliminan cuentas
+desde la pestaña **👤 Usuarios**, sin salir de la aplicación.
+
+- Cada persona entra con un **código de 4 dígitos**. El correo es interno: no
+  recibe nada, solo identifica la cuenta (se sugiere solo a partir del nombre).
+- **Los códigos no se pueden consultar después, solo cambiar.** Anótalos al
+  crearlos. Se guardan cifrados, igual que cualquier contraseña.
+- Dos personas no pueden tener el mismo código: el sistema lo rechaza.
+- **Desactivar** una cuenta (en vez de eliminarla) le quita el acceso al
+  instante pero conserva su rastro en el log. Es lo recomendable cuando alguien
+  se va temporalmente.
+
+> Crear y borrar cuentas exige la clave secreta del proyecto, que **no puede
+> estar en el navegador**. Por eso esas operaciones las ejecutan funciones
+> dentro de la base de datos que comprueban quién las llama; el navegador solo
+> las invoca. Aunque alguien manipulase la página, la base de datos rechazaría
+> cualquier cosa que no le corresponda.
 
 ### 🌙 Tema claro y oscuro
 

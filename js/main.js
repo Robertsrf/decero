@@ -16,6 +16,7 @@ import { setClienteSeleccionado, renderClientesGrid } from "./ui/clientes.js";
 import { renderPerdidas } from "./ui/perdidas.js";
 import { renderStats } from "./ui/stats.js";
 import { abrirHistorialMetas } from "./ui/historialMetas.js";
+import { renderUsuarios } from "./ui/usuarios.js";
 import { actualizarMenuSecciones } from "./ui/navegacion.js";
 import { initNotas } from "./ui/notas.js";
 import { initListas } from "./ui/listas.js";
@@ -25,6 +26,7 @@ import { initLog, renderLog } from "./ui/log.js";
 // Módulos que se cablean solos al cargarse (formularios, paneles, botones).
 import "./modales/pedidos.js";
 import "./modales/redes.js";
+import "./modales/usuario.js";
 import "./modales/perdida.js";
 import "./modales/abono.js";
 import "./modales/fases.js";
@@ -56,6 +58,7 @@ const AL_ENTRAR = {
   perdidas: renderPerdidas,
   stats: renderStats,
   metashist: abrirHistorialMetas,
+  usuarios: renderUsuarios,
   log: renderLog,
   datos: () => {},
 };

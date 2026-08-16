@@ -4,6 +4,7 @@ import { renderTablero } from "./ui/tablero.js";
 import { renderRedes, abrirDetalleRedes, getClienteRedesAbierto } from "./ui/redes.js";
 import { renderClientesGrid, abrirDetalleCliente, getClienteSeleccionado } from "./ui/clientes.js";
 import { renderPerdidas } from "./ui/perdidas.js";
+import { renderUsuarios } from "./ui/usuarios.js";
 import { renderStats } from "./ui/stats.js";
 import { renderHistorialMetas } from "./ui/historialMetas.js";
 import { refrescarNotificaciones } from "./ui/notificaciones.js";
@@ -58,6 +59,7 @@ export function render() {
   if (tab === "stats") renderStats();
   if (tab === "metashist") renderHistorialMetas();
   if (tab === "perdidas") renderPerdidas();
+  if (tab === "usuarios") renderUsuarios();
   if (tab === "redes") {
     const abierto = getClienteRedesAbierto();
     if (abierto) abrirDetalleRedes(abierto);

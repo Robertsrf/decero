@@ -55,6 +55,20 @@ entrar.
 > activa el tiempo real. Puedes volver a ejecutarlo cuando quieras: **no borra
 > datos**, solo se asegura de que todo esté en su sitio.
 
+### 1.2-bis · Activar el módulo de usuarios
+
+Después de crear las cuentas (Parte 2), vuelve al **SQL Editor** y ejecuta de la
+misma forma el archivo **`supabase/migracion-usuarios.sql`**.
+
+Es lo que convierte las cuentas de Supabase en usuarios del sistema —la primera
+queda como **Super Admin**— y habilita la pestaña 👤 Usuarios para administrar
+altas, bajas y códigos sin volver a entrar aquí.
+
+> El orden importa: primero `schema.sql`, luego crear las cuentas (Parte 2), y
+> al final `migracion-usuarios.sql`. Si lo ejecutas antes de que exista alguna
+> cuenta, no encontrará a nadie a quien dar de alta; basta con volver a
+> ejecutarlo después.
+
 ### 1.3 · Verificar (opcional pero recomendable)
 
 Ve a **Table Editor** en el menú lateral. Debes ver la lista de tablas:
@@ -329,37 +343,38 @@ vuelve a ejecutar el script.
 
 ## Cambiar un código de acceso
 
-1. Supabase → **Authentication** → **Users**.
-2. Clic en los tres puntos de la cuenta → **Reset password** (o **Send password
-   recovery**, según la versión: usa la opción que te deja escribir la
-   contraseña directamente).
-3. Escribe la nueva contraseña: **nuevo código + `decero`**. Ejemplo: si el
-   código nuevo es `3721`, la contraseña es `3721decero`.
-4. Listo. **No hay que tocar nada del código de la app** ni volver a publicar.
+**Desde la aplicación** (lo normal): pestaña **👤 Usuarios** → botón **🔑** de
+esa persona → escribe el código nuevo. Empieza a funcionar al instante.
+
+Cada quien puede cambiar el suyo; los administradores, el de cualquiera.
+
+**Desde Supabase** (por si te quedas fuera y no puedes entrar a la app):
+Authentication → Users → tres puntos de la cuenta → **Reset password** → escribe
+**nuevo código + `decero`**. Ejemplo: código `3721` → contraseña `3721decero`.
 
 ---
 
-## Agregar una tercera persona
+## Agregar una persona al equipo
 
-1. **Supabase** → Authentication → Users → crea la cuenta, por ejemplo
-   `maria@decero.app` con contraseña `5566decero` y **Auto Confirm User**.
-2. **`js/auth.js`** → añade la línea a la lista `CUENTAS`:
+Ya **no hay que tocar código ni entrar a Supabase**. Desde la aplicación:
 
-   ```js
-   const CUENTAS = [
-     { email: "admin@decero.app", rol: "superadmin", nombre: "Super Admin" },
-     { email: "leandro@decero.app", rol: "admin", nombre: "Leandro" },
-     { email: "maria@decero.app", rol: "editor", nombre: "María" },
-   ];
-   ```
+1. Entra con una cuenta de administrador.
+2. Pestaña **👤 Usuarios** → **➕ Nuevo usuario**.
+3. Escribe el nombre (el correo interno se sugiere solo), elige un **código de
+   4 dígitos** y los permisos.
+4. **Anota el código**: no se puede consultar después, solo cambiar.
 
-   Roles disponibles: `superadmin` (todo), `admin` (todo menos borrar/importar),
-   `editor` (trabajo diario, sin log ni metas), `lectura` (solo mirar).
+Permisos disponibles:
 
-3. Si le pusiste rol `admin` o `lectura`, edita también `supabase/schema.sql`
-   (funciones `decero_es_admin` / `decero_puede_escribir`) y vuelve a
-   ejecutarlo. Para `editor` no hace falta tocar nada.
-4. Sube el cambio: `git add . && git commit -m "Agregar a María" && git push`.
+| Rol | Para quién |
+|---|---|
+| **Super Admin** | Dueño del sistema. Único que puede importar respaldos, borrar todo y nombrar a otro Super Admin. |
+| **Administrador** | Encargados. Todo el trabajo diario + metas, log y gestión de usuarios. |
+| **Editor** | Personal del taller. Solo el trabajo diario. |
+| **Solo lectura** | Quien necesita mirar sin poder tocar nada. |
+
+Para que alguien deje de entrar temporalmente, **edítalo y desactívalo** en vez
+de eliminarlo: así conserva su rastro en el log.
 
 ---
 

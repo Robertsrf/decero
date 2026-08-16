@@ -201,6 +201,8 @@ export function tieneAlgunaMeta(metas) {
 // ESTADO EN MEMORIA
 // ============================================================
 export const state = {
+  // Cuentas del equipo (👤 Usuarios). Se administran desde la app.
+  usuarios: [],
   arreglos: [],
   camisas: [],
   sublimacion: [],

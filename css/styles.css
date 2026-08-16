@@ -834,8 +834,9 @@ body.rol-lectura #btnNuevoRedes,
 body.rol-lectura #btnNuevaPerdida,
 body.rol-lectura #btnPrecios { display: none !important; }
 
-/* El log y las metas solo los ven las cuentas con acceso completo (y nunca
-   antes de iniciar sesión, porque el body todavía no tiene clase de rol). */
+/* El log, las metas y la gestión de usuarios solo los ven las cuentas con
+   acceso completo (y nunca antes de iniciar sesión, porque el body todavía no
+   tiene clase de rol). */
 body:not(.rol-superadmin):not(.rol-admin) .solo-admin { display: none !important; }
 
 /* Importar y borrar todo: solo el super admin. */
@@ -1283,6 +1284,44 @@ textarea.campo-invalido {
 .logro .mini-barra { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 5px; }
 .logro .mini-relleno { height: 100%; background: var(--amarillo); }
 .logros-resumen { font-size: 14px; font-weight: 800; text-align: center; margin: 6px 0 4px; }
+
+/* ============================================================
+   USUARIOS
+   ============================================================ */
+.usuarios-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+.usuario-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 4px solid var(--border);
+}
+/* El color del borde dice de un vistazo cuánto puede hacer cada cuenta. */
+.usuario-card.rol-superadmin { border-left-color: var(--amarillo); }
+.usuario-card.rol-admin { border-left-color: var(--info); }
+.usuario-card.rol-editor { border-left-color: var(--ok); }
+.usuario-card.rol-lectura { border-left-color: var(--text-soft); }
+.usuario-card.inactivo { opacity: .6; }
+.usuario-nombre { font-weight: 800; font-size: 15.5px; overflow-wrap: anywhere; }
+.usuario-email { font-size: 11.5px; color: var(--text-soft); font-weight: 600; overflow-wrap: anywhere; }
+.usuario-rol { display: flex; flex-direction: column; gap: 5px; }
+.usuario-rol-desc { font-size: 11.5px; color: var(--text-soft); line-height: 1.5; }
+
+/* Campo de código dentro de un formulario (más discreto que el del login). */
+.input-codigo-mini { letter-spacing: .3em; font-weight: 800; text-align: center; }
+/* Nota que acompaña a un campo, ocupando la columna de al lado. */
+.campo-nota-lateral {
+  font-size: 11.5px;
+  color: var(--text-soft);
+  line-height: 1.5;
+  align-self: end;
+  padding-bottom: 10px;
+}
+.campo-nota { font-size: 11.5px; color: var(--text-soft); line-height: 1.5; margin: -4px 0 12px; }
 
 /* ============================================================
    LOG DE CAMBIOS

@@ -278,26 +278,43 @@ create table if not exists logs (
 -- ============================================================
 -- SEGURIDAD (ROW LEVEL SECURITY)
 --
--- Roles por correo:
---   admin@decero.app    -> Super Admin: todo, incluido importar y borrar todo
---   leandro@decero.app  -> Leandro: todo el trabajo diario + metas + log
---   (opcional) lectura@decero.app -> solo lectura, no puede escribir nada
+-- Los usuarios y sus roles NO están escritos aquí: viven en la tabla
+-- `usuarios` y se administran desde la propia aplicación (👤 Usuarios).
+-- Todo el detalle está en supabase/migracion-usuarios.sql, que este archivo
+-- incluye al final para que una instalación de cero quede completa.
 --
--- Si mañana agregas más cuentas, súmalas a las listas de abajo y vuelve a
--- correr este bloque.
+--   superadmin -> todo, incluido importar y borrar todo
+--   admin      -> todo el trabajo diario + metas + log + gestionar usuarios
+--   editor     -> trabajo diario
+--   lectura    -> solo mira, no puede escribir nada
 -- ============================================================
 
--- Cuentas con acceso completo (log, metas, configuración).
-create or replace function decero_es_admin() returns boolean
-language sql stable as $$
-  select (auth.jwt() ->> 'email') in ('admin@decero.app', 'leandro@decero.app')
-$$;
+create table if not exists usuarios (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text not null unique,
+  nombre text not null,
+  rol text not null default 'editor' check (rol in ('superadmin', 'admin', 'editor', 'lectura')),
+  activo boolean not null default true,
+  creado_at timestamptz not null default now()
+);
 
--- Cuentas de solo lectura (no pueden escribir en ninguna tabla de trabajo).
-create or replace function decero_puede_escribir() returns boolean
-language sql stable as $$
-  select coalesce((auth.jwt() ->> 'email') not in ('lectura@decero.app'), false)
-$$;
+-- SECURITY DEFINER a propósito: leen `usuarios` saltándose RLS. Si no lo
+-- hicieran, una política sobre `usuarios` que las llamase entraría en bucle.
+create or replace function decero_rol_actual()
+returns text language sql stable security definer set search_path = public
+as $$ select rol from usuarios where id = auth.uid() and activo $$;
+
+create or replace function decero_es_admin()
+returns boolean language sql stable security definer set search_path = public
+as $$ select coalesce((select rol in ('superadmin', 'admin') from usuarios where id = auth.uid() and activo), false) $$;
+
+create or replace function decero_es_superadmin()
+returns boolean language sql stable security definer set search_path = public
+as $$ select coalesce((select rol = 'superadmin' from usuarios where id = auth.uid() and activo), false) $$;
+
+create or replace function decero_puede_escribir()
+returns boolean language sql stable security definer set search_path = public
+as $$ select coalesce((select rol in ('superadmin', 'admin', 'editor') from usuarios where id = auth.uid() and activo), false) $$;
 
 do $$
 declare
@@ -397,3 +414,23 @@ create index if not exists idx_sublimacion_items_sub on sublimacion_items(sublim
 create index if not exists idx_redes_mens_cliente on redes_mensualidades(redes_id);
 create index if not exists idx_pagos_entidad on pagos(entidad_tipo, entidad_id);
 create index if not exists idx_logs_fecha on logs(creado_at desc);
+
+-- ============================================================
+-- MÓDULO DE USUARIOS
+--
+-- El resto del módulo (funciones de alta, edición, cambio de código y baja,
+-- más la semilla de las cuentas que ya existan) está en un archivo aparte para
+-- poder aplicarlo también sobre instalaciones ya en marcha.
+--
+-- 👉 Después de este archivo, ejecuta también:
+--       supabase/migracion-usuarios.sql
+--
+--    Y hazlo DESPUÉS de haber creado al menos una cuenta en
+--    Authentication → Users, porque esa migración es la que convierte las
+--    cuentas existentes en usuarios del sistema (la primera queda como
+--    Super Admin).
+-- ============================================================
+
+alter table usuarios enable row level security;
+drop policy if exists "usuarios_leer" on usuarios;
+create policy "usuarios_leer" on usuarios for select to authenticated using (true);
