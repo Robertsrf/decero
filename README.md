@@ -21,9 +21,26 @@ negro y blanco).
 
 ---
 
-> 📋 **¿Vas a instalarlo por primera vez?** Sigue **[DESPLIEGUE.md](DESPLIEGUE.md)**:
-> es la guía paso a paso, con cada clic de Supabase y GitHub. Lo de abajo es el
-> resumen para quien ya sabe moverse.
+## ✅ Estado: en producción
+
+| | |
+|---|---|
+| **Aplicación** | <https://robertsrf.github.io/decero/> |
+| **Repositorio** | <https://github.com/Robertsrf/decero> |
+| **Base de datos** | Supabase · organización `Decero` · proyecto `decero` (`us-east-1`) |
+
+**Códigos de acceso:** `7825` Super Admin · `1409` Leandro
+→ Conviene cambiarlos (ver [Cambiar un código](DESPLIEGUE.md#cambiar-un-código-de-acceso)).
+
+Para publicar cambios: `git add . && git commit -m "..." && git push`.
+GitHub Pages se actualiza solo en 1-2 minutos.
+
+---
+
+> 📋 **¿Hay que reinstalarlo o montar otro entorno?** Está todo en
+> **[DESPLIEGUE.md](DESPLIEGUE.md)**: cada clic de Supabase y GitHub, cómo
+> cambiar códigos, cómo agregar personas y qué hacer si algo falla. Lo de abajo
+> es el resumen.
 
 ---
 
